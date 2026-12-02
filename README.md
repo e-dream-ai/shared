@@ -47,7 +47,23 @@ Then render `StyledProvider`, `ToastRoot` and `SharedProviders` around the app.
 Two more things the app needs:
 
 - **Theme typing.** Add a declaration file to the app's `src`, for example `src/styled-theme.d.ts`, containing `import "@infinidream/shared/types/styled-theme";`. It types `props.theme` in the app's own styled components.
-- **Vite.** Exclude the library from dependency pre-bundling, so Vite can resolve the image encoding worker: `optimizeDeps: { exclude: ["@infinidream/shared"] }`.
+- **Vite.** Exclude the library from dependency pre-bundling, so Vite can resolve the image encoding worker, and pre-bundle its dependencies instead, because some of them are CommonJS. Without the `include` list the dev server shows a white page ("does not provide an export named default"):
+
+  ```ts
+  import { createRequire } from "node:module";
+
+  const shared = createRequire(import.meta.url)("@infinidream/shared/package.json");
+
+  optimizeDeps: {
+    exclude: ["@infinidream/shared", "@jsquash/webp"],
+    include: [
+      ...Object.keys(shared.dependencies)
+        .filter((name) => !name.startsWith("@types/") && name !== "@jsquash/webp")
+        .map((name) => `@infinidream/shared > ${name}`),
+      ...Object.keys(shared.peerDependencies),
+    ],
+  },
+  ```
 
 ## Develop
 
