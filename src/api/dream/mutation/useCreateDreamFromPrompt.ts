@@ -37,7 +37,7 @@ export const useCreateDreamFromPrompt = () => {
     mutationFn: createDreamFromPrompt,
     mutationKey: ["createDreamFromPrompt"],
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [MY_DREAMS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [MY_DREAMS_QUERY_KEY] });
     },
   });
 };

@@ -1,5 +1,6 @@
 import { useHttpInterceptors } from "@/hooks/useHttpInterceptors";
-import React, {
+import type React from "react";
+import {
   createContext,
   useCallback,
   useEffect,
@@ -106,7 +107,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
           login(fetchedUser);
         }
       } catch {
-        logout();
+        void logout();
       }
       setIsLoading(false);
       setIsSessionVerified(true);
@@ -130,7 +131,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
 
   useEffect(() => {
     if (isSessionVerified) return;
-    runSessionCheck(() =>
+    void runSessionCheck(() =>
       queryClient
         .fetchQuery(authenticatedUserQuery({ skipUnauthorizedHandler: true }))
         .then(

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { SpaceProps, TypographyProps } from "styled-system";
 import type { Sizes } from "@/types/sizes.types";
 import type { TextTransform, Types } from "@/types/style-types.types";

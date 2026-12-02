@@ -2,11 +2,14 @@ import Bugsnag from "@bugsnag/js";
 import BugsnagPerformance from "@bugsnag/browser-performance";
 import BugsnagPluginReact from "@bugsnag/plugin-react";
 import React from "react";
-import ReactGA from "react-ga4";
+import ReactGAImport from "react-ga4";
 import TagManager from "react-gtm-module";
 import { getSharedConfig } from "@/config/shared-config";
 import type { SharedEnvironment } from "@/config/shared-config";
 import type { User } from "@/types/auth.types";
+import { cjsDefault } from "@/utils/cjs-default.util";
+
+const ReactGA = cjsDefault(ReactGAImport);
 
 const EXTENSION_SCHEMES = [
   "chrome-extension://",

@@ -154,7 +154,8 @@ export const useJobTracking = ({
   useEffect(() => {
     polledDreams.forEach(({ data: dream, dataUpdatedAt }, index) => {
       const uuid = pendingUuids[index];
-      if (!dream || reconciledAt.current.get(uuid) === dataUpdatedAt) return;
+      if (!uuid || !dream) return;
+      if (reconciledAt.current.get(uuid) === dataUpdatedAt) return;
       reconciledAt.current.set(uuid, dataUpdatedAt);
       observe(uuid, jobSnapshotFromDream(dream), dream);
     });

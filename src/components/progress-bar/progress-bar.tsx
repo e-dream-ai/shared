@@ -1,8 +1,9 @@
 import type { ProgressBarProps } from "@ramonak/react-progress-bar";
-import { default as RamonakProgressBar } from "@ramonak/react-progress-bar";
+import RamonakProgressBar from "@ramonak/react-progress-bar";
 import styled, { useTheme } from "styled-components";
+import { cjsDefault } from "@/utils/cjs-default.util";
 
-const StyledProgressBar = styled(RamonakProgressBar)`
+const StyledProgressBar = styled(cjsDefault(RamonakProgressBar))`
   width: 100%;
 `;
 

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { axiosClient } from "@/client/axios.client";
 import { useImage } from "@/hooks/useImage";

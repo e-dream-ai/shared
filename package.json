@@ -12,7 +12,14 @@
     "url": "https://github.com/e-dream-ai/shared/issues"
   },
   "type": "module",
-  "packageManager": "pnpm@10.14.0",
+  "packageManager": "pnpm@12.25.1",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    }
+  },
   "exports": {
     "./*": {
       "types": "./dist/*.d.ts",
@@ -30,23 +37,23 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "type-check": "tsc --noEmit",
-    "lint": "eslint . --ext .ts,.tsx",
-    "lint:fix": "eslint . --fix --ext .ts,.tsx",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
     "prettier": "prettier --write .",
     "prettier:check": "prettier --check .",
     "check:package": "publint && attw --pack . --profile esm-only --entrypoints ./context/shared-providers ./hooks/useAuth ./hooks/useJobTracking ./components/button/button ./i18n/init-i18n ./config/shared-config ./utils/image-encode/image-encode.worker ./types/styled-theme",
     "prepack": "pnpm run build",
-    "prepare": "if [ -z \"$HUSKY_SKIP_INSTALL\" ] && [ -d .git ]; then husky install; fi"
+    "prepare": "if [ -z \"$HUSKY_SKIP_INSTALL\" ] && [ -d .git ]; then husky; fi"
   },
   "peerDependencies": {
     "@bugsnag/js": "^8.0.0",
     "@tanstack/react-query": "^5.0.0",
-    "i18next": "^23.0.0",
+    "i18next": "^27.0.1",
     "react": "^19.0.0",
     "react-ga4": "^2.0.0",
-    "react-i18next": "^15.0.0",
+    "react-i18next": "^18.0.0",
     "react-router-dom": "^7.0.0",
     "react-toastify": "^11.0.0",
     "styled-components": "^6.0.0",
@@ -82,50 +89,30 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@bugsnag/js": "^8.6.0",
+    "@eslint/js": "^10.0.1",
     "@tanstack/react-query": "^5.108.4",
-    "@types/node": "^24.7.2",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-gtm-module": "^2.0.3",
-    "@typescript-eslint/eslint-plugin": "^8.53.1",
-    "@typescript-eslint/parser": "^8.53.1",
-    "eslint": "^8.56.0",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "husky": "^8.0.3",
-    "i18next": "^23.7.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "i18next": "^27.2.10",
     "lint-staged": "^16.2.6",
     "prettier": "^3.1.1",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-ga4": "^2.1.0",
-    "react-i18next": "^15.7.4",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.7",
     "react-toastify": "^11.2.0",
     "styled-components": "^6.7.0",
     "tsc-alias": "^1.9.12",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
     "zod": "^4.6.7"
-  },
-  "pnpm": {
-    "overrides": {
-      "rollup": ">=4.59.0",
-      "flatted": ">=3.4.2",
-      "socket.io-parser": ">=4.2.6",
-      "minimatch": ">=9.0.7",
-      "serialize-javascript": ">=7.0.5",
-      "picomatch": ">=4.0.4",
-      "lodash": ">=4.17.23",
-      "brace-expansion": ">=2.0.3",
-      "@babel/runtime": ">=7.26.10",
-      "yaml": ">=2.8.3",
-      "min-document": ">=2.19.1"
-    },
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "styled-react-modal>react": "19",
-        "styled-react-modal>react-dom": "19"
-      }
-    }
   },
   "lint-staged": {
     "*.{js,ts,tsx}": "eslint --cache --fix",

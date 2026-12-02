@@ -1,0 +1,11 @@
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - "semver@6.3.1"
+
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
+
+peerDependencyRules:
+  allowedVersions:
+    "styled-react-modal>react": "19"
+    "styled-react-modal>react-dom": "19"

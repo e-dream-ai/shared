@@ -154,9 +154,9 @@ export const useUploadImageDream = () => {
     mutationFn: uploadImageDream,
     mutationKey: [UPLOAD_IMAGE_DREAM_MUTATION_KEY],
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: [MY_DREAMS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [DREAMS_QUERY_KEY] });
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({ queryKey: [MY_DREAMS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [DREAMS_QUERY_KEY] });
+      void queryClient.invalidateQueries({
         queryKey: [MY_IMAGE_DREAMS_QUERY_KEY],
       });
     },
