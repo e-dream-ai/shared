@@ -25,6 +25,7 @@ Start the library in the app's entry file, before rendering:
 
 ```tsx
 import { configureShared } from "@infinidream/shared/config/shared-config";
+import ImageEncodeWorker from "@infinidream/shared/utils/image-encode/image-encode.worker?worker";
 import { initI18n } from "@infinidream/shared/i18n/init-i18n";
 import { startTelemetry } from "@infinidream/shared/telemetry/telemetry";
 
@@ -33,6 +34,7 @@ configureShared({
   socketUrl: import.meta.env.VITE_SOCKET_URL,
   clientVersion: import.meta.env.VITE_COMMIT_REF,
   environment: "production",
+  createImageEncodeWorker: () => new ImageEncodeWorker(),
 });
 initI18n(appStrings);
 const ErrorBoundary = startTelemetry({
@@ -44,26 +46,12 @@ const ErrorBoundary = startTelemetry({
 
 Then render `StyledProvider`, `ToastRoot` and `SharedProviders` around the app.
 
+`createImageEncodeWorker` lets the library resize images and convert them to WebP in a worker before uploading. The app creates the worker, here with Vite's `?worker` import, so the library never builds a worker URL itself and Vite can pre-bundle it like any other dependency. Without it, images are uploaded as they are.
+
 Two more things the app needs:
 
 - **Theme typing.** Add a declaration file to the app's `src`, for example `src/styled-theme.d.ts`, containing `import "@infinidream/shared/types/styled-theme";`. It types `props.theme` in the app's own styled components.
-- **Vite.** Exclude the library from dependency pre-bundling, so Vite can resolve the image encoding worker, and pre-bundle its dependencies instead, because some of them are CommonJS. Without the `include` list the dev server shows a white page ("does not provide an export named default"):
-
-  ```ts
-  import { createRequire } from "node:module";
-
-  const shared = createRequire(import.meta.url)("@infinidream/shared/package.json");
-
-  optimizeDeps: {
-    exclude: ["@infinidream/shared", "@jsquash/webp"],
-    include: [
-      ...Object.keys(shared.dependencies)
-        .filter((name) => !name.startsWith("@types/") && name !== "@jsquash/webp")
-        .map((name) => `@infinidream/shared > ${name}`),
-      ...Object.keys(shared.peerDependencies),
-    ],
-  },
-  ```
+- **Vite.** Set `worker: { format: "es" }`, because the image encoding worker loads its WebP encoder with a dynamic import. Keep `@jsquash/webp` out of dependency pre-bundling (`optimizeDeps: { exclude: ["@jsquash/webp"] }`), as jSquash asks. The library itself needs no Vite settings.
 
 ## Develop
 

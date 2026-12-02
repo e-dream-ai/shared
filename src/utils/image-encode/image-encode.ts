@@ -1,4 +1,5 @@
 import { wrap, type Remote } from "comlink";
+import { getSharedConfig } from "@/config/shared-config";
 import { ALLOWED_IMAGE_TYPES, FILE_FORM } from "@/constants/file.constants";
 import {
   CLIENT_ENCODE_SKIPPED_FORMATS,
@@ -16,12 +17,10 @@ import type { ImageEncoder } from "./image-encode.worker";
 
 let encoder: Remote<ImageEncoder> | undefined;
 
-const getEncoder = (): Remote<ImageEncoder> => {
+const getEncoder = (createWorker: () => Worker): Remote<ImageEncoder> => {
   if (encoder) return encoder;
 
-  const worker = new Worker(new URL("./image-encode.worker", import.meta.url), {
-    type: "module",
-  });
+  const worker = createWorker();
   worker.addEventListener("error", () => {
     worker.terminate();
     encoder = undefined;
@@ -56,11 +55,20 @@ export const encodeImageForUpload = async <T extends Blob>(
   const namedFile = file instanceof File ? file : undefined;
   const extension = getFileExtension(namedFile);
 
-  if (!canEncodeInBrowser() || !isEncodableImage(file, extension)) return file;
+  const { createImageEncodeWorker } = getSharedConfig();
+  if (
+    !createImageEncodeWorker ||
+    !canEncodeInBrowser() ||
+    !isEncodableImage(file, extension)
+  )
+    return file;
 
   try {
     const encoded = await withTimeout(
-      getEncoder().encode({ file, ...IMAGE_PRESETS[preset] }),
+      getEncoder(createImageEncodeWorker).encode({
+        file,
+        ...IMAGE_PRESETS[preset],
+      }),
       IMAGE_ENCODE_TIMEOUT_MS,
     );
     if (!encoded) return file;
