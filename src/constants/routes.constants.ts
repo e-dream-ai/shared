@@ -4,7 +4,6 @@ export const ROUTES = {
   SIGNIN: "/signin",
   MAGIC: "/magic",
   SIGNUP: "/account",
-  CONFIRM_FORGOT_PASSWORD: "/confirm-forgot-password",
   CREATE: "/create",
   VIEW_DREAM: "/dream",
   MY_DREAMS: "/my-dreams",
