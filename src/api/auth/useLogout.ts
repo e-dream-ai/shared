@@ -7,7 +7,7 @@ export const LOGOUT_MUTATION_KEY = "logout";
 type LogoutResponse = ApiResponse<unknown>;
 
 const logout = () =>
-  axiosClient.get<LogoutResponse>(`/v2/auth/logout`).then((res) => res.data);
+  axiosClient.post<LogoutResponse>(`/v2/auth/logout`).then((res) => res.data);
 
 export const useLogout = () =>
   useMutation<LogoutResponse, Error>({

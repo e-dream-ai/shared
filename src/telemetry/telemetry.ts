@@ -1,4 +1,5 @@
 import Bugsnag from "@bugsnag/js";
+import type { Breadcrumb, Event } from "@bugsnag/js";
 import BugsnagPerformance from "@bugsnag/browser-performance";
 import BugsnagPluginReact from "@bugsnag/plugin-react";
 import React from "react";
@@ -32,6 +33,45 @@ const isFromBrowserExtension = (stack: unknown) => {
   return EXTENSION_SCHEMES.some((scheme) => lowered.includes(scheme));
 };
 
+const URL_BREADCRUMB_TYPES: ReadonlySet<string> = new Set([
+  "navigation",
+  "request",
+]);
+const URL_BREADCRUMB_FIELDS: ReadonlySet<string> = new Set([
+  "url",
+  "from",
+  "to",
+]);
+const HISTORY_STATE_FIELDS: ReadonlySet<string> = new Set([
+  "state",
+  "prevState",
+]);
+
+const withoutQuery = (url: string): string => url.split(/[?#]/, 1)[0] ?? "";
+
+const pageLocation = () => window.location.origin + window.location.pathname;
+
+const redactBreadcrumb = (breadcrumb: Breadcrumb) => {
+  if (!URL_BREADCRUMB_TYPES.has(breadcrumb.type)) return;
+
+  breadcrumb.metadata = Object.fromEntries(
+    Object.entries(breadcrumb.metadata)
+      .filter(([field]) => !HISTORY_STATE_FIELDS.has(field))
+      .map(([field, value]): [string, unknown] => [
+        field,
+        URL_BREADCRUMB_FIELDS.has(field) && typeof value === "string"
+          ? withoutQuery(value)
+          : value,
+      ]),
+  );
+};
+
+const redactRequest = (event: Event) => {
+  const { url, referer } = event.request;
+  if (url) event.request.url = withoutQuery(url);
+  if (referer) event.request.referer = withoutQuery(referer);
+};
+
 type TelemetryOptions = {
   bugsnagApiKey: string;
   gaMeasurementId: string;
@@ -54,12 +94,28 @@ export const startTelemetry = ({
     releaseStage: RELEASE_STAGES[environment],
     appVersion: clientVersion,
     appType,
-    onError: (event) => !isFromBrowserExtension(event.originalError?.stack),
+    onBreadcrumb: redactBreadcrumb,
+    onError: (event) => {
+      if (isFromBrowserExtension(event.originalError?.stack)) return false;
+      redactRequest(event);
+    },
   });
-  BugsnagPerformance.start({ apiKey: bugsnagApiKey });
+  BugsnagPerformance.start({
+    apiKey: bugsnagApiKey,
+    sendPageAttributes: { url: false, referrer: false },
+    networkRequestCallback: (request) => ({
+      ...request,
+      url: request.url && withoutQuery(request.url),
+    }),
+  });
 
   ReactGA.initialize(gaMeasurementId, {
     gaOptions: { debug: environment === "development", titleCase: false },
+    gtagOptions: {
+      send_page_view: false,
+      page_location: pageLocation(),
+      page_referrer: withoutQuery(document.referrer),
+    },
   });
   TagManager.initialize({ gtmId });
 
@@ -72,8 +128,12 @@ export const identifyUser = (user: User) => {
 };
 
 export const trackPageview = () => {
+  const location = pageLocation();
+
+  ReactGA.set({ page_location: location });
   ReactGA.send({
     hitType: "pageview",
-    page: window.location.pathname + window.location.search,
+    page: window.location.pathname,
+    location,
   });
 };
