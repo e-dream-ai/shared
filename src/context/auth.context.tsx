@@ -16,6 +16,11 @@ import {
   authenticatedUserQuery,
   useAuthenticateUser,
 } from "@/api/user/query/useAuthenticateUser";
+import {
+  createSessionCheckRetry,
+  SESSION_CHECK_TIMEOUT_MS,
+  sessionCheckRetryDelay,
+} from "@/utils/session-check.util";
 
 type AuthContextType = {
   user: User | null;
@@ -133,7 +138,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     if (isSessionVerified) return;
     void runSessionCheck(() =>
       queryClient
-        .fetchQuery(authenticatedUserQuery({ skipUnauthorizedHandler: true }))
+        .query({
+          ...authenticatedUserQuery({
+            skipUnauthorizedHandler: true,
+            timeout: SESSION_CHECK_TIMEOUT_MS,
+          }),
+          // Keep loading while the backend can't be reached, e.g. on wake from
+          // sleep. Giving up would treat the user as signed out, and the app
+          // would replace the page they are on.
+          retry: createSessionCheckRetry(),
+          retryDelay: sessionCheckRetryDelay,
+        })
         .then(
           (response) => response.data?.user,
           () => undefined,
