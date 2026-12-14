@@ -14,6 +14,7 @@ pnpm lint            # ESLint
 pnpm type-check      # tsc --noEmit
 pnpm prettier:check  # formatting
 pnpm test            # vitest
+pnpm test:coverage   # vitest with coverage; details in coverage/index.html
 pnpm build           # tsc + tsc-alias, src -> dist
 pnpm check:package   # publint + Are The Types Wrong on the packed package
 ```
