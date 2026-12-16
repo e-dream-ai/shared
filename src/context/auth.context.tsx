@@ -103,10 +103,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     [fetchLogout, queryClient],
   );
 
+  // Only the first check shows the loading screen. A later one, e.g. when the
+  // socket needs a fresh session after sleep, runs behind the page the user
+  // is on (frontend#837).
   const runSessionCheck = useCallback(
-    async (fetchUser: () => Promise<User | undefined>) => {
+    async (
+      fetchUser: () => Promise<User | undefined>,
+      { showLoading = false }: { showLoading?: boolean } = {},
+    ) => {
       try {
-        setIsLoading(true);
+        if (showLoading) setIsLoading(true);
         const fetchedUser = await fetchUser();
         if (fetchedUser) {
           login(fetchedUser);
@@ -136,23 +142,25 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
 
   useEffect(() => {
     if (isSessionVerified) return;
-    void runSessionCheck(() =>
-      queryClient
-        .query({
-          ...authenticatedUserQuery({
-            skipUnauthorizedHandler: true,
-            timeout: SESSION_CHECK_TIMEOUT_MS,
-          }),
-          // Keep loading while the backend can't be reached, e.g. on wake from
-          // sleep. Giving up would treat the user as signed out, and the app
-          // would replace the page they are on.
-          retry: createSessionCheckRetry(),
-          retryDelay: sessionCheckRetryDelay,
-        })
-        .then(
-          (response) => response.data?.user,
-          () => undefined,
-        ),
+    void runSessionCheck(
+      () =>
+        queryClient
+          .query({
+            ...authenticatedUserQuery({
+              skipUnauthorizedHandler: true,
+              timeout: SESSION_CHECK_TIMEOUT_MS,
+            }),
+            // Keep loading while the backend can't be reached, e.g. on wake from
+            // sleep. Giving up would treat the user as signed out, and the app
+            // would replace the page they are on.
+            retry: createSessionCheckRetry(),
+            retryDelay: sessionCheckRetryDelay,
+          })
+          .then(
+            (response) => response.data?.user,
+            () => undefined,
+          ),
+      { showLoading: true },
     );
   }, [isSessionVerified, queryClient, runSessionCheck]);
 
