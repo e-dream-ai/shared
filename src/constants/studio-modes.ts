@@ -20,7 +20,7 @@ export const STUDIO_MODE_LABELS: Record<StudioMode, string> = {
   action: "Action",
   enhance: "Enhance",
   deforum: "Deforum",
-  morph: "Morph",
+  morph: "H3 AnimateDiff",
 };
 
 export const isStudioMode = (value?: string): value is StudioMode =>
