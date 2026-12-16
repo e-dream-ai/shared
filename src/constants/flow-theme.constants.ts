@@ -32,6 +32,7 @@ export const FLOW = {
 
   // Deforum's editor color (coral).
   coral: "#ff7f5c",
+  violet: "#b99bff",
 
   // Selection (blue). Deliberately not `processing`: a selected transition and
   // a rendering one have to stay tellable apart at a glance.

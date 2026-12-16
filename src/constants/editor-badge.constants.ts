@@ -6,4 +6,5 @@ export const EDITOR_BADGE: Record<StudioMode, string> = {
   action: FLOW.processing,
   enhance: FLOW.success,
   deforum: FLOW.coral,
+  morph: FLOW.violet,
 };

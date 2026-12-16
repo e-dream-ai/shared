@@ -8,6 +8,7 @@ export const STUDIO_MODES: readonly StudioMode[] = [
   "action",
   "enhance",
   "deforum",
+  "morph",
 ] as const;
 
 /**
@@ -19,6 +20,7 @@ export const STUDIO_MODE_LABELS: Record<StudioMode, string> = {
   action: "Action",
   enhance: "Enhance",
   deforum: "Deforum",
+  morph: "Morph",
 };
 
 export const isStudioMode = (value?: string): value is StudioMode =>
@@ -29,4 +31,5 @@ export const STUDIO_MODE_DESCRIPTIONS: Record<StudioMode, string> = {
   action: "Generate images and turn them into clips",
   enhance: "Upscale every dream in a playlist",
   deforum: "Animate prompt keyframes with deforum",
+  morph: "Morph a set of images into one looping video",
 };

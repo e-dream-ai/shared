@@ -1,4 +1,10 @@
-export const EDITOR_IDS = ["flow", "action", "enhance", "deforum"] as const;
+export const EDITOR_IDS = [
+  "flow",
+  "action",
+  "enhance",
+  "deforum",
+  "morph",
+] as const;
 
 export type EditorId = (typeof EDITOR_IDS)[number];
 
