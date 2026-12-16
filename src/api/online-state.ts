@@ -1,11 +1,15 @@
 /**
  * React Query keeps its own online flag and, by default, changes it only on
- * the window's `online` and `offline` events. A laptop can miss the `online`
- * event when it wakes from sleep; the flag then stays false and every query,
- * retry and refetch waits for good, with no request sent (frontend#837).
+ * the window's `online` and `offline` events, and only while a QueryClient is
+ * mounted. `OfflineHandler` unmounts the whole app on `offline`, so React Query
+ * records offline, stops listening, and misses the `online` event that brings
+ * the app back. The flag then stays false and every query, retry and refetch
+ * waits for good, with no request sent: the app sits on its loading screen
+ * after a sleep that dropped the network (frontend#837).
  *
- * So also re-read `navigator.onLine` whenever the page regains focus or comes
- * back into view. `setOnline` only notifies when the value changes.
+ * So read `navigator.onLine` as soon as listening starts, and again whenever
+ * the page regains focus or comes back into view. `setOnline` only notifies
+ * when the value changes.
  */
 export const watchOnlineState = (
   setOnline: (online: boolean) => void,
@@ -17,6 +21,7 @@ export const watchOnlineState = (
     if (!document.hidden) sync();
   };
 
+  sync();
   window.addEventListener("online", sync);
   window.addEventListener("offline", sync);
   window.addEventListener("focus", sync);
