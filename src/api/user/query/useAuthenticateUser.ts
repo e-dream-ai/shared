@@ -1,10 +1,14 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { AxiosRequestConfig } from "axios";
+import { onlineManager, queryOptions, useQuery } from "@tanstack/react-query";
+import axios, { type AxiosRequestConfig } from "axios";
 import { JSON_HEADERS } from "@/constants/auth.constants";
 import type { ApiResponse } from "@/types/api.types";
 import type { User } from "@/types/auth.types";
 import { axiosClient } from "@/client/axios.client";
-import { SESSION_CHECK_TIMEOUT_MS } from "@/utils/session-check.util";
+import {
+  createSessionCheckRetry,
+  SESSION_CHECK_TIMEOUT_MS,
+  sessionCheckRetryDelay,
+} from "@/utils/session-check.util";
 
 export const AUTHENTICATE_USER_QUERY_KEY = "getAuthenticatedUser";
 
@@ -14,6 +18,7 @@ const getAuthenticatedUser = (config?: AxiosRequestConfig) =>
   axiosClient
     .get<AuthenticatedUserResponse>(`/v2/auth/authenticate`, {
       headers: JSON_HEADERS,
+      timeout: SESSION_CHECK_TIMEOUT_MS,
       ...config,
     })
     .then((res) => res.data);
@@ -21,18 +26,35 @@ const getAuthenticatedUser = (config?: AxiosRequestConfig) =>
 export const authenticatedUserQuery = (config?: AxiosRequestConfig) =>
   queryOptions({
     queryKey: [AUTHENTICATE_USER_QUERY_KEY],
-    queryFn: () => getAuthenticatedUser(config),
+    queryFn: ({ signal }) => getAuthenticatedUser({ ...config, signal }),
     retry: false,
-    // Send it even when React Query thinks the browser is offline: a session
-    // check that waits for an online event that never comes leaves the app on
-    // its loading screen (frontend#837). A failed request is retried instead.
     networkMode: "always",
     gcTime: 0,
     staleTime: 0,
   });
 
-export const useAuthenticateUser = () =>
-  useQuery({
-    ...authenticatedUserQuery({ timeout: SESSION_CHECK_TIMEOUT_MS }),
-    enabled: false,
+export const initialSessionQuery = () =>
+  queryOptions({
+    ...authenticatedUserQuery(),
+    queryFn: async ({ signal }) => {
+      try {
+        const response = await getAuthenticatedUser({
+          signal,
+          skipUnauthorizedHandler: true,
+        });
+        if (!signal.aborted) onlineManager.setOnline(true);
+        return response;
+      } catch (error) {
+        if (!signal.aborted && axios.isAxiosError(error)) {
+          if (error.response) onlineManager.setOnline(true);
+          else if (navigator.onLine === false) onlineManager.setOnline(false);
+        }
+        throw error;
+      }
+    },
+    retry: createSessionCheckRetry(),
+    retryDelay: sessionCheckRetryDelay,
   });
+
+export const useAuthenticateUser = () =>
+  useQuery({ ...authenticatedUserQuery(), enabled: false });
