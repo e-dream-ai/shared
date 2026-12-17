@@ -1,39 +1,52 @@
-import { useEffect, useState } from "react";
-import { Column, Row } from "@/components/row/row";
+import { useId, useSyncExternalStore } from "react";
+import { onlineManager } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import styled from "styled-components";
+
+const OfflineDialog = styled.dialog`
+  background: ${(props) => props.theme.colorBackgroundPrimary};
+  color: ${(props) => props.theme.textPrimaryColor};
+  border: none;
+  text-align: center;
+
+  &::backdrop {
+    background: ${(props) => props.theme.colorBackgroundPrimary};
+  }
+`;
+
+const showDialog = (dialog: HTMLDialogElement | null) => {
+  if (!dialog) return;
+  dialog.showModal();
+  return () => dialog.close();
+};
 
 export const OfflineHandler: React.FC<{
   children?: React.ReactNode;
 }> = ({ children }) => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const { t } = useTranslation();
+  const titleId = useId();
+  const isOnline = useSyncExternalStore(onlineManager.subscribe, () =>
+    onlineManager.isOnline(),
+  );
 
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  if (!isOnline) {
-    return (
-      <Row>
-        <Column justifyItems="center" alignItems="center" flex="auto" mt="3rem">
+  return (
+    <>
+      {children}
+      {!isOnline && (
+        <OfflineDialog
+          ref={showDialog}
+          aria-labelledby={titleId}
+          onCancel={(event) => event.preventDefault()}
+        >
           <img
             style={{ width: "6rem", height: "auto" }}
             src="/images/edream-logo-512x512.png"
             alt="e-dream logo"
           />
-          <h1>You're offline</h1>
-          <p>Please check your internet connection and try again.</p>
-        </Column>
-      </Row>
-    );
-  }
-
-  return children;
+          <h1 id={titleId}>{t("components.offline.title")}</h1>
+          <p>{t("components.offline.message")}</p>
+        </OfflineDialog>
+      )}
+    </>
+  );
 };

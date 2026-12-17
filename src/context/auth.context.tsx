@@ -5,22 +5,18 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { User } from "@/types/auth.types";
 import useLogout from "@/api/auth/useLogout";
 import { toast } from "react-toastify";
-import { useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  authenticatedUserQuery,
+  initialSessionQuery,
   useAuthenticateUser,
 } from "@/api/user/query/useAuthenticateUser";
-import {
-  createSessionCheckRetry,
-  SESSION_CHECK_TIMEOUT_MS,
-  sessionCheckRetryDelay,
-} from "@/utils/session-check.util";
 
 type AuthContextType = {
   user: User | null;
@@ -60,10 +56,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const queryClient = useQueryClient();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isSessionVerified, setIsSessionVerified] = useState<boolean>(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [isSessionExpired, setIsSessionExpired] = useState<boolean>(false);
+  const latestRefresh = useRef(0);
 
   const login = useCallback(
     (user: User) => {
@@ -97,34 +93,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         await fetchLogout();
       }
 
+      latestRefresh.current += 1;
       setUser(null);
       queryClient.clear();
     },
     [fetchLogout, queryClient],
   );
 
-  const runSessionCheck = useCallback(
-    async (fetchUser: () => Promise<User | undefined>) => {
-      try {
-        setIsLoading(true);
-        const fetchedUser = await fetchUser();
-        if (fetchedUser) {
-          login(fetchedUser);
-        }
-      } catch {
-        void logout();
-      }
-      setIsLoading(false);
-      setIsSessionVerified(true);
-    },
-    [login, logout],
-  );
+  const authenticateUser = useCallback(async () => {
+    const refresh = ++latestRefresh.current;
+    const result = await authUserRefetch();
+    if (refresh !== latestRefresh.current || !result.isSuccess) return;
+    const refreshedUser = result.data.data?.user;
+    if (refreshedUser) login(refreshedUser);
+  }, [authUserRefetch, login]);
 
-  const authenticateUser = useCallback(
-    () =>
-      runSessionCheck(async () => (await authUserRefetch()).data?.data?.user),
-    [runSessionCheck, authUserRefetch],
-  );
+  const userUuid = user?.uuid;
+  useEffect(() => {
+    if (!userUuid) return;
+    const unsubscribe = onlineManager.subscribe((online) => {
+      if (online) void authenticateUser();
+    });
+    return () => {
+      latestRefresh.current += 1;
+      unsubscribe();
+    };
+  }, [userUuid, authenticateUser]);
 
   const expireSession = useCallback(async () => {
     setIsSessionExpired(true);
@@ -135,26 +129,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   useHttpInterceptors(expireSession);
 
   useEffect(() => {
-    if (isSessionVerified) return;
-    void runSessionCheck(() =>
-      queryClient
-        .query({
-          ...authenticatedUserQuery({
-            skipUnauthorizedHandler: true,
-            timeout: SESSION_CHECK_TIMEOUT_MS,
-          }),
-          // Keep loading while the backend can't be reached, e.g. on wake from
-          // sleep. Giving up would treat the user as signed out, and the app
-          // would replace the page they are on.
-          retry: createSessionCheckRetry(),
-          retryDelay: sessionCheckRetryDelay,
-        })
-        .then(
-          (response) => response.data?.user,
-          () => undefined,
-        ),
-    );
-  }, [isSessionVerified, queryClient, runSessionCheck]);
+    if (!isLoading) return;
+    let active = true;
+
+    const checkSession = async () => {
+      const response = await queryClient
+        .query(initialSessionQuery())
+        .catch(() => undefined);
+
+      if (!active) return;
+      if (response?.data?.user) login(response.data.user);
+      setIsLoading(false);
+    };
+
+    void checkSession();
+    return () => {
+      active = false;
+    };
+  }, [isLoading, queryClient, login]);
 
   const memoedValue = useMemo(
     () => ({

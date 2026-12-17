@@ -1,5 +1,8 @@
-import { QueryClient } from "@tanstack/react-query";
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import axios from "axios";
+import { watchOnlineState } from "./online-state";
+
+onlineManager.setEventListener(watchOnlineState);
 
 const queryClient = new QueryClient({
   defaultOptions: {

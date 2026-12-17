@@ -58,6 +58,10 @@
       "type_error": "File type is not allowed",
       "file_already_exists": "Dream already exists."
     },
+    "offline": {
+      "title": "You're offline",
+      "message": "Please check your internet connection and try again."
+    },
     "remote_control": {
       "event": "Event",
       "like": "Dream {{name}} liked.",
