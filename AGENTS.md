@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## What this is
 
-`@infinidream/shared`, the library both infinidream web apps install from npm: the main app (`e-dream-ai/frontend`) and studio (`e-dream-ai/studio`). It holds the API hooks, auth, socket, providers, UI components, styles and the strings its own code reads.
+`@infinidream/shared`, the library both infinidream web apps install, compiled, from its build branches on GitHub: the main app (`e-dream-ai/frontend`) and studio (`e-dream-ai/studio`). It holds the API hooks, auth, socket, providers, UI components, styles and the strings its own code reads.
 
 ## Commands
 
@@ -17,6 +17,7 @@ pnpm test            # vitest
 pnpm test:coverage   # vitest with coverage; details in coverage/index.html
 pnpm build           # tsc + tsc-alias, src -> dist
 pnpm check:package   # publint + Are The Types Wrong on the packed package
+pnpm check:peers     # peer versions are exact, match devDependencies, and fit together
 ```
 
 CI (`.github/workflows/ci.yml`) runs them on every pull request. A commit hook runs ESLint and Prettier on staged files.
@@ -32,7 +33,7 @@ CI (`.github/workflows/ci.yml`) runs them on every pull request. A commit hook r
 - **pnpm settings** (dependency overrides, the trust policy, peer dependency rules) are in `pnpm-workspace.yaml`, not in `package.json`. pnpm waits a day before it installs a newly published version of a package. `trustPolicy: no-downgrade` refuses a version published with weaker provenance than an earlier version of the same package; `trustPolicyExclude` lists the exceptions that were checked by hand. Each override only raises the versions of one package that have a security advisory; `pnpm audit --fix` adds them.
 - **Node:** `devEngines.runtime` in `package.json` makes pnpm download Node 26 and run the scripts with it, whatever Node is installed. The lockfile holds the exact version. npm and `npx` do not download it and stop with `EBADDEVENGINES` on any other Node version, so run tools with `pnpm exec <tool>`; the commit hook does.
 - The library never reads `import.meta.env`. Anything environment-specific comes from the app: URLs, version, environment and the image encoding worker through `configureShared()` (`config/shared-config`), telemetry keys as `startTelemetry()` options.
-- Libraries that hold app-wide state or React context are peer dependencies: React, styled-components, React Query, React Router, i18next, react-i18next, react-toastify, Zod, `@bugsnag/js` and react-ga4. Everything else the library imports is a normal dependency. Peer ranges cover the whole major version; `@bugsnag/js` and react-ga4 are optional peers, needed only by an app that calls `startTelemetry()`. Keep the peer list in `devDependencies` too, so the library builds and tests on its own.
+- Libraries that hold app-wide state or React context are peer dependencies: React, React DOM, styled-components, React Query, React Router, i18next, react-i18next, react-toastify, Zod, `@bugsnag/js` and react-ga4. Everything else the library imports is a normal dependency. Peers are exact versions, the same in `devDependencies` here and in both apps, so the library is tested with what the apps ship; `pnpm check:peers` checks it. Upgrade a peer here first; each app then takes the new build and the new version in one pull request. `autoInstallPeers` is off, so a package that needs an undeclared peer fails the install. `@bugsnag/js` and react-ga4 are optional peers, needed only by an app that calls `startTelemetry()`. The apps use the peer list for `resolve.dedupe` when they run with `SHARED_LOCAL=1`.
 - The image encoding worker (`utils/image-encode/image-encode.worker`) is created by the app, which imports it with Vite's `?worker` suffix and passes `createImageEncodeWorker` to `configureShared()`. Do not add `new URL(..., import.meta.url)` or `new Worker()` to library code: a URL relative to a file breaks when the app's Vite pre-bundles this package. Without a worker factory, `encodeImageForUpload` returns the file unchanged.
 - `types/styled-theme.ts` extends styled-components' `DefaultTheme`. Apps import it from a declaration file to type `props.theme`.
 - `types/styled-react-modal.d.ts` replaces the community typings, which target styled-components 5. It is only used inside the library.
@@ -53,6 +54,10 @@ CI (`.github/workflows/ci.yml`) runs them on every pull request. A commit hook r
 - **Forms:** reuse the helpers in `schemas/form-fields.ts`. In Zod 4 pass a message as the second argument or as `error`.
 - **Toasts:** `react-toastify` 11 injects its own stylesheet; do not import its CSS.
 
-## Releasing
+## Build branches
 
-Every push to `main` that touches `src`, `package.json`, the lockfile or a tsconfig runs `.github/workflows/publish.yml`: checks, then `scripts/next-version.mjs` computes the next patch version from what is published on npm for the major and minor in `package.json`, then `npm publish` with npm trusted publishing (no token), then a GitHub release tagged `vX.Y.Z`. The workflow has two jobs: `package` installs, checks and packs the tarball with read-only permissions, and `publish` only downloads that tarball and publishes it, so the job that can publish never runs dependency or repo scripts. It only runs for `main`. The bumped version is not committed back; `package.json` keeps only the major and minor, and the git tags and npm are the record of what was released. For a new minor or major, edit the version in `package.json`. Apps pin an exact version and take a new one with `pnpm up @infinidream/shared --latest`.
+`.github/workflows/build-branch.yml` runs on every push except to `build/**` and `dependabot/**`. It compiles the branch and commits `dist`, `LICENSE` and a `package.json` without scripts or devDependencies (`scripts/write-build-package.mjs`) to `build/<branch>`. Apps install `github:e-dream-ai/shared#build/main`, and their lockfiles pin the build commit. `main` and `hotfix/*` must pass every check before their build is pushed; other branches only have to compile. The job that can write to the repo runs no repo or dependency code. Never force-push a build branch: lockfiles point at its earlier commits. README.md describes trying a branch in an app and production hotfixes.
+
+## Releasing to npm
+
+Every push to `main` that touches `src`, `package.json`, the lockfile or a tsconfig runs `.github/workflows/publish.yml`: checks, then `scripts/next-version.mjs` computes the next patch version from what is published on npm for the major and minor in `package.json`, then `npm publish` with npm trusted publishing (no token), then a GitHub release tagged `vX.Y.Z`. The workflow has two jobs: `package` installs, checks and packs the tarball with read-only permissions, and `publish` only downloads that tarball and publishes it, so the job that can publish never runs dependency or repo scripts. It only runs for `main`. The bumped version is not committed back; `package.json` keeps only the major and minor, and the git tags and npm are the record of what was released. For a new minor or major, edit the version in `package.json`. npm is for outside users; our own apps use the build branches.

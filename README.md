@@ -10,7 +10,7 @@ It is published to npm as compiled ES modules with type declarations, for apps b
 pnpm add @infinidream/shared
 ```
 
-The app must also install the peer dependencies listed in `package.json` (React, styled-components, React Query, React Router, i18next, react-i18next, react-toastify, Zod, Bugsnag and react-ga4). They are peers so the app and the library share one copy of each.
+The app must also install the peer dependencies listed in `package.json` (React, React DOM, styled-components, React Query, React Router, i18next, react-i18next, react-toastify, Zod, Bugsnag and react-ga4). They are peers so the app and the library share one copy of each, at exactly the version listed.
 
 ## Use in an app
 
@@ -62,19 +62,36 @@ pnpm type-check
 pnpm lint
 pnpm build           # compiles src to dist
 pnpm check:package   # checks the packed package with publint and Are The Types Wrong
+pnpm check:peers     # checks that the peer versions are exact, installed and compatible
 ```
 
 Inside `src`, import from other folders with the `@/` alias (`@/hooks/useAuth`) and from the same folder with `./`. The build rewrites both to relative paths ending in `.js`, so the compiled files also load outside a bundler, for example in an app's tests. ESLint reports a `../` import.
 
-To try a change in an app before releasing it, build the library and point the app at your local copy, for example with `pnpm link ../shared` from the app, and run `pnpm build` here after each change.
+To work on the library and an app together, clone them next to each other and start the app with `SHARED_LOCAL=1 pnpm dev`. The app then reads `../shared/src`, and an edit here shows in the browser by itself.
 
-## Release
+## Build branches
+
+`frontend` and `studio` install this library from GitHub, not from npm. On every push, the `build-branch` workflow compiles the branch and commits the result to a matching branch:
+
+| You push       | Apps can install    |
+| -------------- | ------------------- |
+| `main`         | `#build/main`       |
+| `feat/xyz`     | `#build/feat/xyz`   |
+| `hotfix/xyz`   | `#build/hotfix/xyz` |
+| `dependabot/*` | nothing is built    |
+
+- `main` means reviewed and merged, not in production. The lockfile in each app pins one exact build commit, and that decides what the app runs.
+- To try a branch in an app: `pnpm add "github:e-dream-ai/shared#build/feat/xyz"`. The app's CI does not let that be merged.
+- Never force-push a build branch, and delete one only when no app branch uses it. Keep `build/main` and `build/hotfix/*`.
+
+**Urgent production fix** when `main` has changes that are not ready: branch `hotfix/xyz` from the commit production uses (it is in the version of the installed package, `0.2.0-build.g<commit>`), and open a pull request into the app's `main` that points at `#build/hotfix/xyz`. Then merge the fix into `main` here too, and point the app back at `#build/main` in its next release.
+
+## Release to npm
 
 Every merge to `main` that changes the code publishes a new patch version to npm. Nobody bumps a version by hand for that.
 
 - The `publish` workflow runs the checks, takes the highest published `x.y.*` version for the `x.y` in `package.json`, adds one, publishes it and creates a GitHub release with that tag (`v0.1.7`).
 - The version in `package.json` only carries the major and minor number. For a new minor or major version, change it there, for example to `0.2.0`; the next merge publishes exactly that, and patches continue from it.
-- Apps pin an exact version. To take a new one, run `pnpm up @infinidream/shared --latest` in the app.
 
 ## License
 

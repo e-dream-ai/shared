@@ -1,0 +1,108 @@
+name: build branch
+
+# Compiles every pushed branch and commits the result to build/<branch>, which
+# is what frontend and studio install.
+
+on:
+  push:
+    branches-ignore:
+      - "build/**"
+      - "dependabot/**"
+
+concurrency:
+  group: build-branch-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELEASED: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/') }}
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # Branches that can reach production must pass every check. Any other
+      # branch only has to compile, so unfinished work can be tried in an app.
+      - if: env.RELEASED == 'true'
+        run: |
+          pnpm check:peers
+          pnpm lint
+          pnpm type-check
+          pnpm prettier:check
+          pnpm test
+          pnpm check:package
+      - run: pnpm build
+      - name: Collect the files of the build branch
+        run: |
+          mkdir package
+          cp -R dist LICENSE package/
+          node scripts/write-build-package.mjs "$GITHUB_SHA" package/package.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: package
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job that can write to the repo. It runs no code from the branch or
+  # its dependencies.
+  push:
+    name: Commit to the build branch
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+      - name: Commit and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          BUILD_BRANCH="build/$SOURCE_BRANCH"
+          gh auth setup-git
+          git init --quiet repo
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+
+          if git ls-remote --exit-code origin "refs/heads/$BUILD_BRANCH" > /dev/null; then
+            git fetch --quiet --depth 1 origin "refs/heads/$BUILD_BRANCH"
+            git checkout --quiet --detach FETCH_HEAD
+            jq 'del(.version)' package.json > ../previous.json
+            git rm -r --quiet .
+          fi
+
+          cp -R ../package/. .
+          git add --all --force
+          jq 'del(.version)' package.json > ../current.json
+
+          # Nothing an app installs has changed, for example after a docs change.
+          if [ -f ../previous.json ] && cmp --silent ../previous.json ../current.json \
+            && git diff --cached --quiet HEAD -- . ':!package.json'; then
+            echo "$BUILD_BRANCH is already up to date" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git commit --quiet -m "Build $GITHUB_SHA"
+          # Never forced: lockfiles in the apps point at the earlier commits.
+          git push origin "HEAD:refs/heads/$BUILD_BRANCH"
+          echo "Pushed $(git rev-parse HEAD) to $BUILD_BRANCH" >> "$GITHUB_STEP_SUMMARY"
