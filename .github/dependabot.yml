@@ -15,3 +15,17 @@ updates:
       day: "monday"
     cooldown:
       default-days: 7
+    groups:
+      peers:
+        patterns:
+          - "@bugsnag/js"
+          - "@tanstack/react-query"
+          - "i18next"
+          - "react"
+          - "react-dom"
+          - "react-ga4"
+          - "react-i18next"
+          - "react-router-dom"
+          - "react-toastify"
+          - "styled-components"
+          - "zod"
