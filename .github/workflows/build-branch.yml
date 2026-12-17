@@ -1,13 +1,15 @@
 name: build branch
 
-# Compiles every pushed branch and commits the result to build/<branch>, which
-# is what frontend and studio install.
+# Compiles main and every pushed branch with a slash in its name, and commits
+# the result to build/<branch>, which is what frontend and studio install.
 
 on:
   push:
-    branches-ignore:
-      - "build/**"
-      - "dependabot/**"
+    branches:
+      - main
+      - "*/**"
+      - "!build/**"
+      - "!dependabot/**"
 
 concurrency:
   group: build-branch-${{ github.ref }}
@@ -22,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      RELEASED: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/') }}
+      FULL_CHECKS: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/') }}
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
         with:
@@ -35,14 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Branches that can reach production must pass every check. Any other
       # branch only has to compile, so unfinished work can be tried in an app.
-      - if: env.RELEASED == 'true'
-        run: |
-          pnpm check:peers
-          pnpm lint
-          pnpm type-check
-          pnpm prettier:check
-          pnpm test
-          pnpm check:package
+      - if: env.FULL_CHECKS == 'true'
+        run: pnpm run check
       - run: pnpm build
       - name: Collect the files of the build branch
         run: |
@@ -77,12 +73,23 @@ jobs:
         run: |
           set -euo pipefail
           BUILD_BRANCH="build/$SOURCE_BRANCH"
+
+          if [ -n "$(find package -name '.*' -print -quit)" ]; then
+            echo "::error::The build contains a hidden file, which a build branch never holds."
+            exit 1
+          fi
+
           gh auth setup-git
           git init --quiet repo
           cd repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+
+          if [ "$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "$SOURCE_BRANCH has moved on from $GITHUB_SHA, so this build is not pushed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
           if git ls-remote --exit-code origin "refs/heads/$BUILD_BRANCH" > /dev/null; then
             git fetch --quiet --depth 1 origin "refs/heads/$BUILD_BRANCH"
@@ -91,7 +98,7 @@ jobs:
             git rm -r --quiet .
           fi
 
-          cp -R ../package/. .
+          cp -R ../package/dist ../package/LICENSE ../package/package.json .
           git add --all --force
           jq 'del(.version)' package.json > ../current.json
 

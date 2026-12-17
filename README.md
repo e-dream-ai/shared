@@ -63,15 +63,16 @@ pnpm lint
 pnpm build           # compiles src to dist
 pnpm check:package   # checks the packed package with publint and Are The Types Wrong
 pnpm check:peers     # checks that the peer versions are exact, installed and compatible
+pnpm run check       # every check above except the build, as CI runs them before a build of main
 ```
 
 Inside `src`, import from other folders with the `@/` alias (`@/hooks/useAuth`) and from the same folder with `./`. The build rewrites both to relative paths ending in `.js`, so the compiled files also load outside a bundler, for example in an app's tests. ESLint reports a `../` import.
 
-To work on the library and an app together, clone them next to each other and start the app with `SHARED_LOCAL=1 pnpm dev`. The app then reads `../shared/src`, and an edit here shows in the browser by itself.
+To work on the library and an app together, clone them next to each other, run `pnpm install` in both, and start the app with `SHARED_LOCAL=1 pnpm dev`. The app then reads `../shared/src`, and an edit here shows in the browser by itself.
 
 ## Build branches
 
-`frontend` and `studio` install this library from GitHub, not from npm. On every push, the `build-branch` workflow compiles the branch and commits the result to a matching branch:
+`frontend` and `studio` install this library from GitHub, not from npm. When you push `main` or a branch with a slash in its name, the `build-branch` workflow compiles it and commits the result to a matching branch:
 
 | You push       | Apps can install    |
 | -------------- | ------------------- |
@@ -79,12 +80,15 @@ To work on the library and an app together, clone them next to each other and st
 | `feat/xyz`     | `#build/feat/xyz`   |
 | `hotfix/xyz`   | `#build/hotfix/xyz` |
 | `dependabot/*` | nothing is built    |
+| `xyz`          | nothing is built    |
 
 - `main` means reviewed and merged, not in production. The lockfile in each app pins one exact build commit, and that decides what the app runs.
 - To try a branch in an app: `pnpm add "github:e-dream-ai/shared#build/feat/xyz"`. The app's CI does not let that be merged.
 - Never force-push a build branch, and delete one only when no app branch uses it. Keep `build/main` and `build/hotfix/*`.
+- A build is pushed only while its commit is still the head of the branch, so running an old workflow run again never puts older code on top of newer code.
+- Give every branch other than `main` a slash in its name. Git cannot hold both `build/hotfix` and `build/hotfix/xyz`, so a branch named `hotfix` would block every later hotfix build.
 
-**Urgent production fix** when `main` has changes that are not ready: branch `hotfix/xyz` from the commit production uses (it is in the version of the installed package, `0.2.0-build.g<commit>`), and open a pull request into the app's `main` that points at `#build/hotfix/xyz`. Then merge the fix into `main` here too, and point the app back at `#build/main` in its next release.
+**Urgent production fix** when `main` has changes that are not ready: branch `hotfix/xyz` from the commit production uses (it is in the version of the installed package, `0.3.0-build.g<commit>`), and open a pull request into the app's `main` that points at `#build/hotfix/xyz`. Then merge the fix into `main` here too. In the app, merge `main` back into `stage` and run `pnpm add "github:e-dream-ai/shared#build/main"` there: the app's CI does not let a release from `stage` keep a hotfix build.
 
 ## Release to npm
 

@@ -1,6 +1,6 @@
 {
   "name": "@infinidream/shared",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Code shared by the infinidream web apps: API hooks, auth, socket, providers, UI components and styles.",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -46,6 +46,7 @@
     "prettier:check": "prettier --check .",
     "check:package": "publint && attw --pack . --profile esm-only --entrypoints ./context/shared-providers ./hooks/useAuth ./hooks/useJobTracking ./components/button/button ./i18n/init-i18n ./config/shared-config ./utils/image-encode/image-encode.worker ./types/styled-theme",
     "check:peers": "node scripts/check-peers.mjs && pnpm peers check",
+    "check": "pnpm check:peers && pnpm lint && pnpm type-check && pnpm prettier:check && pnpm test && pnpm check:package",
     "prepack": "pnpm run build",
     "prepare": "if [ -z \"$HUSKY_SKIP_INSTALL\" ] && [ -d .git ]; then husky; fi"
   },
