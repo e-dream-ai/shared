@@ -1,0 +1,51 @@
+import type { RoleType } from "../types/role.types.js";
+export declare const USER_FEED_PERMISSIONS: {
+    readonly CAN_VIEW_VISIBILITY: "CAN_VIEW_VISIBILITY";
+};
+export declare const PROFILE_PERMISSIONS: {
+    readonly CAN_VIEW_RESTRICTED_INFO: "CAN_VIEW_RESTRICTED_INFO";
+    readonly CAN_EDIT_PROFILE: "CAN_EDIT_PROFILE";
+    readonly CAN_EDIT_ROLE: "CAN_EDIT_ROLE";
+    readonly CAN_VIEW_QUOTA: "CAN_VIEW_QUOTA";
+    readonly CAN_REVOKE_APIKEY: "CAN_REVOKE_APIKEY";
+    readonly CAN_MANAGE_PROVIDER_KEY: "CAN_MANAGE_PROVIDER_KEY";
+};
+export declare const DREAM_PERMISSIONS: {
+    readonly CAN_CREATE_DREAM: "CAN_CREATE_DREAM";
+    readonly CAN_VIEW_BECOME_CREATOR: "CAN_VIEW_BECOME_CREATOR";
+    readonly CAN_EDIT_DREAM: "CAN_EDIT_DREAM";
+    readonly CAN_VIEW_ORIGINAL_VIDEO_DREAM: "CAN_VIEW_ORIGINAL_VIDEO_DREAM";
+    readonly CAN_VIEW_NSFW: "CAN_VIEW_NSFW";
+    readonly CAN_VIEW_VISIBILITY: "CAN_VIEW_VISIBILITY";
+    readonly CAN_VIEW_ORIGINAL_OWNER: "CAN_VIEW_ORIGINAL_OWNER";
+    readonly CAN_VIEW_PROCESSED_AT: "CAN_VIEW_PROCESSED_AT";
+    readonly CAN_PROCESS_DREAM: "CAN_PROCESS_DREAM";
+    readonly CAN_VIEW_FEATURE_RANK: "CAN_VIEW_FEATURE_RANK";
+    readonly CAN_EDIT_FEATURE_RANK: "CAN_EDIT_FEATURE_RANK";
+    readonly CAN_EDIT_OWNER: "CAN_EDIT_OWNER";
+    readonly CAN_EDIT_VISIBILITY: "CAN_EDIT_VISIBILITY";
+    readonly CAN_DELETE_DREAM: "CAN_DELETE_DREAM";
+};
+export declare const PLAYLIST_PERMISSIONS: {
+    readonly CAN_EDIT_PLAYLIST: "CAN_EDIT_PLAYLIST";
+    readonly CAN_VIEW_FEATURE_RANK: "CAN_VIEW_FEATURE_RANK";
+    readonly CAN_VIEW_ORIGINAL_OWNER: "CAN_VIEW_ORIGINAL_OWNER";
+    readonly CAN_EDIT_OWNER: "CAN_EDIT_OWNER";
+    readonly CAN_EDIT_VISIBILITY: "CAN_EDIT_VISIBILITY";
+    readonly CAN_VIEW_NSFW: "CAN_VIEW_NSFW";
+    readonly CAN_VIEW_VISIBILITY: "CAN_VIEW_VISIBILITY";
+    readonly CAN_DELETE_PLAYLIST: "CAN_DELETE_PLAYLIST";
+};
+export declare const KEYFRAMES_PERMISSIONS: {
+    readonly CAN_EDIT_KEYFRAMES: "CAN_EDIT_KEYFRAMES";
+    readonly CAN_VIEW_ORIGINAL_OWNER: "CAN_VIEW_ORIGINAL_OWNER";
+    readonly CAN_EDIT_OWNER: "CAN_EDIT_OWNER";
+    readonly CAN_DELETE_KEYFRAMES: "CAN_DELETE_KEYFRAMES";
+};
+type ValueOf<T> = T[keyof T];
+export type Permission = ValueOf<typeof USER_FEED_PERMISSIONS> | ValueOf<typeof PROFILE_PERMISSIONS> | ValueOf<typeof DREAM_PERMISSIONS> | ValueOf<typeof PLAYLIST_PERMISSIONS> | ValueOf<typeof KEYFRAMES_PERMISSIONS>;
+export declare const ADMIN_PERMISSIONS: Permission[];
+export declare const CREATOR_PERMISSIONS: Permission[];
+export declare const USER_PERMISSIONS: Permission[];
+export declare const ROLE_PERMISSIONS: Record<RoleType, Permission[]>;
+export {};
