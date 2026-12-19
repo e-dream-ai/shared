@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { Anchor } from "@/components/anchor/anchor";
 import { MainAppLink } from "@/components/main-app-link/main-app-link";
 
 const TABLET = "64em";
@@ -16,10 +17,6 @@ export const StyledFooter = styled.footer`
   padding: 0.875rem;
   line-height: 1.4;
   background: ${(props) => props.theme.colorBackgroundTertiary};
-
-  .reverse {
-    color: ${(props) => props.theme.textTertiaryColor};
-  }
 `;
 
 export const FooterRow = styled.div`
@@ -60,6 +57,23 @@ export const FooterLink = styled(MainAppLink)`
 
   &:hover {
     color: ${(props) => props.theme.colorSecondary};
+  }
+`;
+
+// Draws its own circle. Font Awesome's fa-stack classes look different when an
+// app also loads the Font Awesome 4 stylesheet, as frontend does.
+export const SocialLink = styled(Anchor)<{ $scale: number }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: currentColor;
+  font-size: ${(props) => 1.333 * props.$scale}em;
+
+  svg {
+    color: ${(props) => props.theme.textTertiaryColor};
   }
 `;
 
