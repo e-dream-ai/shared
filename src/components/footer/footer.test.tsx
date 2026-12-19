@@ -14,7 +14,7 @@ const render = (branch: string, origin?: string) =>
             repo="studio"
             commit="abc1234"
             branch={branch}
-            buildDate="2026-12-19"
+            buildDate="2026-12-19T04:57:19.165Z"
           />
         </MainAppOriginProvider>
       </MemoryRouter>
@@ -32,7 +32,7 @@ describe("Footer", () => {
     expect(html).toContain(
       `href="https://github.com/e-dream-ai/studio/commits/${linked}/"`,
     );
-    expect(html).toContain(`abc1234 ${branch} 2026-12-19`);
+    expect(html).toContain(`abc1234 ${branch} 2026-12-19 04:57 UTC`);
   });
 
   it("links to the main app's pages from another host", () => {

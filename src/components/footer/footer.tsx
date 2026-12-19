@@ -42,11 +42,19 @@ const SOCIAL_LINKS = [
   },
 ];
 
+/** "2026-12-19T04:57:19.165Z" becomes "2026-12-19 04:57 UTC". */
+const formatBuildDate = (buildDate: string) =>
+  buildDate.replace(
+    /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}(\.\d+)?Z$/,
+    "$1 $2 UTC",
+  );
+
 type FooterProps = {
   /** The app's repo, whose commits the version links to. */
   repo: "frontend" | "studio";
   commit: string;
   branch: string;
+  /** When the app was built, as an ISO 8601 time in UTC. */
   buildDate: string;
   /** Size of the social icons, where 1 is full size. */
   socialIconScale?: number;
@@ -102,7 +110,7 @@ export const Footer = ({
                 target="_blank"
                 rel="noreferrer"
               >
-                {commit} {branch} {buildDate}
+                {commit} {branch} {formatBuildDate(buildDate)}
               </Anchor>
             </SmallPrint>
           </div>
