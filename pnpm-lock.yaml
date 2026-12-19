@@ -253,8 +253,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(supports-color@7.2.0))
       '@tanstack/react-query':
-        specifier: 5.108.4
-        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
+        specifier: 5.108.7
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -283,8 +283,8 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       i18next:
-        specifier: 27.2.10
-        version: 27.2.10(typescript@6.0.3)
+        specifier: 27.2.12
+        version: 27.2.12(typescript@6.0.3)
       lint-staged:
         specifier: ^16.2.6
         version: 16.4.0
@@ -308,7 +308,7 @@ importers:
         version: 2.1.0
       react-i18next:
         specifier: 18.0.3
-        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
       react-router-dom:
         specifier: 7.18.7
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -770,11 +770,11 @@ packages:
   '@styled-system/variant@5.1.5':
     resolution: {integrity: sha512-Yn8hXAFoWIro8+Q5J8YJd/mP85Teiut3fsGVR9CAxwgNfIAiqlYxsk5iHU7VHJks/0KjL4ATSjmbtCDC/4l1qw==}
 
-  '@tanstack/query-core@5.108.4':
-    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
+  '@tanstack/query-core@5.108.7':
+    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
 
-  '@tanstack/react-query@5.108.4':
-    resolution: {integrity: sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==}
+  '@tanstack/react-query@5.108.7':
+    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -1413,8 +1413,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  i18next@27.2.10:
-    resolution: {integrity: sha512-v2hQPOZ4yvfhK5CNyXevVjneTX85rDxgTKSV96tftmp89yrF1MEFIDV0i6jYKEnzR3lnWDe62HktDFy6624/UQ==}
+  i18next@27.2.12:
+    resolution: {integrity: sha512-4jpNA4vesbGXIvhT4Y6DjdjhrqLFGIzFdFbg5KiOtkFk33dHRcllrfb5bJHLSK2ZSOFIhfqAYZtBZJ2MaEQrnw==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -2823,11 +2823,11 @@ snapshots:
       '@styled-system/core': 5.1.2
       '@styled-system/css': 5.1.5
 
-  '@tanstack/query-core@5.108.4': {}
+  '@tanstack/query-core@5.108.7': {}
 
-  '@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1)':
+  '@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.4
+      '@tanstack/query-core': 5.108.7
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
@@ -3499,7 +3499,7 @@ snapshots:
 
   husky@9.1.7: {}
 
-  i18next@27.2.10(typescript@6.0.3):
+  i18next@27.2.12(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
@@ -3830,10 +3830,10 @@ snapshots:
 
   react-gtm-module@2.0.11: {}
 
-  react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
+  react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.10(typescript@6.0.3)
+      i18next: 27.2.12(typescript@6.0.3)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
