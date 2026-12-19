@@ -42,12 +42,26 @@ const SOCIAL_LINKS = [
   },
 ];
 
-/** "2026-12-19T04:57:19.165Z" becomes "2026-12-19 04:57 UTC". */
-const formatBuildDate = (buildDate: string) =>
-  buildDate.replace(
-    /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}(\.\d+)?Z$/,
-    "$1 $2 UTC",
+/** In the viewer's time zone: "2026-12-18 23:57 EST". */
+const formatBuildDate = (buildDate: string) => {
+  const date = new Date(buildDate);
+  if (Number.isNaN(date.getTime())) return buildDate;
+
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "short",
+    })
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
   );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
+};
 
 type FooterProps = {
   /** The app's repo, whose commits the version links to. */
