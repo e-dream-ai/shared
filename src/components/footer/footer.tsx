@@ -42,11 +42,33 @@ const SOCIAL_LINKS = [
   },
 ];
 
+/** In the viewer's time zone: "2026-12-18 23:57 EST". */
+const formatBuildDate = (buildDate: string) => {
+  const date = new Date(buildDate);
+  if (Number.isNaN(date.getTime())) return buildDate;
+
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "short",
+    })
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
+};
+
 type FooterProps = {
   /** The app's repo, whose commits the version links to. */
   repo: "frontend" | "studio";
   commit: string;
   branch: string;
+  /** When the app was built, as an ISO 8601 time in UTC. */
   buildDate: string;
   /** Size of the social icons, where 1 is full size. */
   socialIconScale?: number;
@@ -102,7 +124,7 @@ export const Footer = ({
                 target="_blank"
                 rel="noreferrer"
               >
-                {commit} {branch} {buildDate}
+                {commit} {branch} {formatBuildDate(buildDate)}
               </Anchor>
             </SmallPrint>
           </div>
