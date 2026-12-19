@@ -189,11 +189,11 @@ importers:
   .:
     dependencies:
       '@bugsnag/browser-performance':
-        specifier: ^2.2.0
-        version: 2.15.0
+        specifier: ^4.0.1
+        version: 4.0.1
       '@bugsnag/plugin-react':
-        specifier: ^8.6.0
-        version: 8.9.0(@bugsnag/core@8.9.0)
+        specifier: ^9.1.0
+        version: 9.1.0
       '@emotion/is-prop-valid':
         specifier: ^1.4.0
         version: 1.4.0
@@ -425,14 +425,14 @@ packages:
   '@braidai/lang@1.1.2':
     resolution: {integrity: sha512-qBcknbBufNHlui137Hft8xauQMTZDKdophmLFv05r2eNmdIv/MlPuP4TdUknHG68UdWLgVZwgxVe735HzJNIwA==}
 
-  '@bugsnag/browser-performance@2.15.0':
-    resolution: {integrity: sha512-9wcyhuYWHKegCC/v3E0SyZ28lOOyt0zUpZYWaCGptr1etQS1jjmV1Pt+cLPAhvqTWju3/Mg8OeJ+A5fgnW4qzA==}
+  '@bugsnag/browser-performance@4.0.1':
+    resolution: {integrity: sha512-pglWRUIkpUfBtIOITl7kdOk/aC7rlMKrUL9YwezpWPkLtaUJXfNU6bfLuKX6Atx9GzfDpsGMb9hfJOdp+VyOtg==}
 
   '@bugsnag/browser@8.10.0':
     resolution: {integrity: sha512-RucooYQMoLSD+aU3YOh3d22/rgqIt0pDr6bgSokvandS0mt1IOK318QwEsBq6aZ68j7vhhMt84Z3Tdum64QsOA==}
 
-  '@bugsnag/core-performance@2.15.0':
-    resolution: {integrity: sha512-YljaoA6ZktR7Cvfm6+HnR3Ul4zmT9URdtfLoZ8aTWI6oDQI2+LL7VL1Zg2ZjczaUiGiMbRNM/z/90zYSe/TYiQ==}
+  '@bugsnag/core-performance@4.0.1':
+    resolution: {integrity: sha512-CUP305IlvtTlUrnOUp1obwMHGq86eRw783pSdy2lBjkDLaibhmi9Gw20M6x+7fBM3Byy7u3Rc2KJjQr7+gOWDA==}
 
   '@bugsnag/core@8.9.0':
     resolution: {integrity: sha512-SrXO0isIZfrCem06/WDvC5MSd1Tj6Yjm4Wqdlv6jyjTvsow+cppvt7rS9Bps3qOeXfYCqWHN4ev02OdwnfZ1PQ==}
@@ -440,8 +440,8 @@ packages:
   '@bugsnag/cuid@3.2.2':
     resolution: {integrity: sha512-7onuYLTMqMmHE9BBPG0YER4nFsU1rB+me1/YIeMusqcLbVbKKuG9u9+BDVDpje5e0llkkrVNOKYwmzM9DRIo7A==}
 
-  '@bugsnag/delivery-fetch-performance@2.15.0':
-    resolution: {integrity: sha512-r0UblsakJXx0q7nORCkDcH6pexQutwLIf4N1Czku5lB/StFawpTs2TEJIvEU+LCl2zrqdGwQtdxcVdsfXsl93w==}
+  '@bugsnag/delivery-fetch-performance@4.0.1':
+    resolution: {integrity: sha512-a2l9Yup4Vcv6kx2LEfBEMK+F7bmOoYMGzYunrX18VLlgsBQg1pqbAUkwSc6Fdz0HpcvA6S4sTq9b5gpadLhi+A==}
 
   '@bugsnag/js@8.6.0':
     resolution: {integrity: sha512-U+ofNTTMA2Z6tCrOhK/QhHBhLoQHoalk8Y82WWc7FAcVSoJZYadND/QuXUriNRZpC4YgJ/s/AxPeQ2y+WvMxzw==}
@@ -449,16 +449,16 @@ packages:
   '@bugsnag/node@8.10.0':
     resolution: {integrity: sha512-xLDSk3EBUDIAwYyECxzdEpsgZv6Mwn/WAV57vQBiKsTgia7cnjE83VeR9O6uu4oAUhye160LAVzRCvmJNac+nw==}
 
-  '@bugsnag/plugin-react@8.9.0':
-    resolution: {integrity: sha512-36vmZC4Wi+A53mEM25uFlKo/Khhk2qDVJfsmVtFkBnOr5AdKyr0VhqR0dSEaTaDtoZDtVpF60ux/ujahxVCxzQ==}
+  '@bugsnag/plugin-react@9.1.0':
+    resolution: {integrity: sha512-lQhBX5dF73MYQbK8ZgXZIqpTf+/Ww9JL3HqRdAx/tm4NrUXxofFs+BYMjztazwGTcv/bsJquZH3c365/urqimw==}
     peerDependencies:
-      '@bugsnag/core': ^8.0.0
+      '@bugsnag/core': ^9.0.0
     peerDependenciesMeta:
       '@bugsnag/core':
         optional: true
 
-  '@bugsnag/request-tracker-performance@2.15.0':
-    resolution: {integrity: sha512-e2ogRBO4NABjnXXGtWEK/YPO41bjPTd+a9AhIzJGXyvtZxSg73UNOM71a0Vm1q74eCovuswD3VD1UaxOVt7nbA==}
+  '@bugsnag/request-tracker-performance@4.0.1':
+    resolution: {integrity: sha512-5EBFqSyIOlZH+xhJkoixnH72Rjztb6P+rMG+KzX0PtN5vXsm+0EPdtUKcigeTKnqdfp/dDT3V/8JfpwmAu6miQ==}
 
   '@bugsnag/safe-json-stringify@6.1.0':
     resolution: {integrity: sha512-ImA35rnM7bGr+J30R979FQ95BhRB4UO1KfJA0J2sVqc8nwnrS9hhE5mkTmQWMs8Vh1Da+hkLKs5jJB4JjNZp4A==}
@@ -2512,18 +2512,18 @@ snapshots:
 
   '@braidai/lang@1.1.2': {}
 
-  '@bugsnag/browser-performance@2.15.0':
+  '@bugsnag/browser-performance@4.0.1':
     dependencies:
-      '@bugsnag/core-performance': 2.15.0
+      '@bugsnag/core-performance': 4.0.1
       '@bugsnag/cuid': 3.2.2
-      '@bugsnag/delivery-fetch-performance': 2.15.0
-      '@bugsnag/request-tracker-performance': 2.15.0
+      '@bugsnag/delivery-fetch-performance': 4.0.1
+      '@bugsnag/request-tracker-performance': 4.0.1
 
   '@bugsnag/browser@8.10.0':
     dependencies:
       '@bugsnag/core': 8.9.0
 
-  '@bugsnag/core-performance@2.15.0':
+  '@bugsnag/core-performance@4.0.1':
     dependencies:
       '@bugsnag/cuid': 3.2.2
 
@@ -2537,9 +2537,9 @@ snapshots:
 
   '@bugsnag/cuid@3.2.2': {}
 
-  '@bugsnag/delivery-fetch-performance@2.15.0':
+  '@bugsnag/delivery-fetch-performance@4.0.1':
     dependencies:
-      '@bugsnag/core-performance': 2.15.0
+      '@bugsnag/core-performance': 4.0.1
 
   '@bugsnag/js@8.6.0':
     dependencies:
@@ -2555,13 +2555,11 @@ snapshots:
       pump: 3.0.4
       stack-generator: 2.0.10
 
-  '@bugsnag/plugin-react@8.9.0(@bugsnag/core@8.9.0)':
-    optionalDependencies:
-      '@bugsnag/core': 8.9.0
+  '@bugsnag/plugin-react@9.1.0': {}
 
-  '@bugsnag/request-tracker-performance@2.15.0':
+  '@bugsnag/request-tracker-performance@4.0.1':
     dependencies:
-      '@bugsnag/core-performance': 2.15.0
+      '@bugsnag/core-performance': 4.0.1
 
   '@bugsnag/safe-json-stringify@6.1.0': {}
 
