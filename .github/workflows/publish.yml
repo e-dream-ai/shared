@@ -1,14 +1,9 @@
 name: publish
 
+# Run by hand, when outside users need a new version. Our own apps install the
+# build branches, not npm.
+
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "src/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "tsconfig*.json"
   workflow_dispatch:
 
 concurrency:

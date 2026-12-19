@@ -92,10 +92,10 @@ To work on the library and an app together, clone them next to each other, run `
 
 ## Release to npm
 
-Every merge to `main` that changes the code publishes a new patch version to npm. Nobody bumps a version by hand for that.
+npm is for outside users. A merge to `main` does not publish; when they need a new version, run the `publish` workflow on `main`, from the Actions tab or with `gh workflow run publish.yml`. Nobody bumps the patch version by hand for that.
 
 - The `publish` workflow runs the checks, takes the highest published `x.y.*` version for the `x.y` in `package.json`, adds one, publishes it and creates a GitHub release with that tag (`v0.1.7`).
-- The version in `package.json` only carries the major and minor number. For a new minor or major version, change it there, for example to `0.2.0`; the next merge publishes exactly that, and patches continue from it.
+- The version in `package.json` only carries the major and minor number. For a new minor or major version, change it there, for example to `0.2.0`; the next release publishes exactly that, and patches continue from it.
 
 ## License
 
