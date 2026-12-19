@@ -7,7 +7,6 @@ import {
   faPatreon,
   faTwitter,
 } from "@fortawesome/free-brands-svg-icons";
-import { faCircle } from "@fortawesome/free-solid-svg-icons";
 import { useTranslation } from "react-i18next";
 import { Anchor } from "@/components/anchor/anchor";
 import { ROUTES } from "@/constants/routes.constants";
@@ -16,6 +15,7 @@ import {
   FooterLink,
   FooterRow,
   SmallPrint,
+  SocialLink,
   StyledFooter,
 } from "./footer.styled";
 
@@ -48,9 +48,17 @@ type FooterProps = {
   commit: string;
   branch: string;
   buildDate: string;
+  /** Size of the social icons, where 1 is full size. */
+  socialIconScale?: number;
 };
 
-export const Footer = ({ repo, commit, branch, buildDate }: FooterProps) => {
+export const Footer = ({
+  repo,
+  commit,
+  branch,
+  buildDate,
+  socialIconScale = 1,
+}: FooterProps) => {
   const { t } = useTranslation();
   // Local and preview builds can be on a branch that is not on GitHub.
   const linkedBranch = branch === "stage" ? "stage" : "main";
@@ -68,22 +76,17 @@ export const Footer = ({ repo, commit, branch, buildDate }: FooterProps) => {
         </FooterCol>
         <FooterCol>
           {SOCIAL_LINKS.map(({ name, href, icon }) => (
-            <Anchor
+            <SocialLink
               key={name}
+              $scale={socialIconScale}
               type="secondary"
               href={href}
               target="_blank"
               rel="noreferrer"
               aria-label={name}
             >
-              <span className="fa-stack fa-lg">
-                <FontAwesomeIcon icon={faCircle} className="fa-2x" />
-                <FontAwesomeIcon
-                  icon={icon}
-                  className="fa-stack-1x fa-inverse reverse"
-                />
-              </span>
-            </Anchor>
+              <FontAwesomeIcon icon={icon} />
+            </SocialLink>
           ))}
         </FooterCol>
         <FooterCol>
