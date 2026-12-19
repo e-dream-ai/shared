@@ -1,0 +1,23 @@
+import type { DefaultTheme } from "styled-components";
+export declare const COLORS: {
+    WHITE: string;
+    PRINCIPAL_WHITE: string;
+    BLACK: string;
+    LIGHT_BLACK: string;
+    TRANSPARENT_BLACK: string;
+    PRINCIPAL_GRAY: string;
+    GRAY_1: string;
+    GRAY_2: string;
+    GRAY_3: string;
+    GRAY_4: string;
+    GRAY_5: string;
+    GRAY_6: string;
+    PRINCIPAL_BLUE: string;
+    LIGHT_PRINCIPAL_BLUE: string;
+    BLUE: string;
+    ORANGE: string;
+    DARK_ORANGE: string;
+    LIGHT_ORANGE: string;
+    RED: string;
+};
+export declare const PrimaryTheme: DefaultTheme;

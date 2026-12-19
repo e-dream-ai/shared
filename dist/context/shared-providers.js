@@ -1,0 +1,11 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+import { QueryClientProvider } from "@tanstack/react-query";
+import queryClient from "../api/query-client.js";
+import { JobProgressProvider } from "../components/dream-progress/job-progress-provider.js";
+import { MainAppOriginProvider } from "../components/main-app-link/main-app-link.js";
+import { ModalRootProvider } from "../components/modal/modal-root-provider.js";
+import { AuthProvider } from "./auth.context.js";
+import { DesktopPresenceProvider } from "./desktop-presence.context.js";
+import { PermissionProvider } from "./permission.context.js";
+import { SocketProvider } from "./socket.context.js";
+export const SharedProviders = ({ children, onLogin, onLogoutSuccess, onUnauthorized, listQueryKeys, mainAppOrigin, }) => (_jsx(QueryClientProvider, { client: queryClient, children: _jsx(MainAppOriginProvider, { value: mainAppOrigin, children: _jsx(AuthProvider, { onLogin: onLogin, onLogoutSuccess: onLogoutSuccess, onUnauthorized: onUnauthorized, children: _jsx(ModalRootProvider, { children: _jsx(PermissionProvider, { children: _jsx(SocketProvider, { children: _jsx(DesktopPresenceProvider, { children: _jsx(JobProgressProvider, { listQueryKeys: listQueryKeys, children: children }) }) }) }) }) }) }) }));
