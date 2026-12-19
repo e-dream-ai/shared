@@ -1,0 +1,115 @@
+name: bump apps
+
+# After build/main changes, opens a pull request into stage in frontend and
+# studio that takes the new build, or updates the one already open. It merges
+# itself when the app's checks pass. Production still waits for the app's own
+# release from stage to main.
+
+on:
+  workflow_run:
+    workflows:
+      - build branch
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    name: Bump ${{ matrix.app }}
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - frontend
+          - studio
+    concurrency:
+      group: bump-${{ matrix.app }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_REPO: e-dream-ai/${{ matrix.app }}
+      BUMP_BRANCH: bump/shared
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          path: shared
+          persist-credentials: false
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          ref: build/main
+          path: build
+          persist-credentials: false
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          repository: ${{ env.APP_REPO }}
+          ref: stage
+          path: app
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/package.json
+      - name: Take the latest build
+        id: bump
+        run: |
+          set -euo pipefail
+          source_commit() { sed -nE 's/^ +version: .*-build\.g([0-9a-f]+)$/\1/p' app/pnpm-lock.yaml | head -n 1; }
+          OLD="$(source_commit)"
+          shared/scripts/bump-app.sh app build/package.json
+          NEW="$(source_commit)"
+          if git -C app diff --quiet; then
+            echo "$APP_REPO already has the latest build" >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            { echo "changed=true"; echo "old=$OLD"; echo "new=$NEW"; } >> "$GITHUB_OUTPUT"
+          fi
+
+      # Created only now, so nothing above runs with access to the apps.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: steps.bump.outputs.changed == 'true'
+        id: token
+        with:
+          client-id: ${{ vars.BUMP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
+          owner: e-dream-ai
+          repositories: ${{ matrix.app }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open or update the pull request
+        if: steps.bump.outputs.changed == 'true'
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BOT: ${{ steps.token.outputs.app-slug }}[bot]
+          OLD: ${{ steps.bump.outputs.old }}
+          NEW: ${{ steps.bump.outputs.new }}
+        run: |
+          set -euo pipefail
+          TITLE="Update shared to $NEW"
+          BODY="Takes the latest build of \`shared\`: https://github.com/e-dream-ai/shared/compare/$OLD...$NEW
+
+          It merges itself when the checks pass. If they fail, fix it in a pull request that has both this update and the app's changes.
+
+          Opened by the \`bump apps\` workflow in \`shared\`, which overwrites this branch on the next update."
+
+          gh auth setup-git
+          git config user.name "$BOT"
+          git config user.email "$BOT@users.noreply.github.com"
+          git switch --quiet -c "$BUMP_BRANCH"
+          git commit --quiet --all -m "$TITLE"
+          git push --quiet --force origin "HEAD:refs/heads/$BUMP_BRANCH"
+
+          PR="$(gh pr list --repo "$APP_REPO" --head "$BUMP_BRANCH" --base stage --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR" ]; then
+            PR="$(gh pr create --repo "$APP_REPO" --head "$BUMP_BRANCH" --base stage --title "$TITLE" --body "$BODY")"
+          else
+            gh pr edit "$PR" --repo "$APP_REPO" --title "$TITLE" --body "$BODY"
+          fi
+          echo "$PR" >> "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$PR" --repo "$APP_REPO" --auto --squash

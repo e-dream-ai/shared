@@ -88,6 +88,8 @@ To work on the library and an app together, clone them next to each other, run `
 - A build is pushed only while its commit is still the head of the branch, so running an old workflow run again never puts older code on top of newer code.
 - Give every branch other than `main` a slash in its name. Git cannot hold both `build/hotfix` and `build/hotfix/xyz`, so a branch named `hotfix` would block every later hotfix build.
 
+**Updates reach the apps by themselves.** After `build/main` changes, the `bump apps` workflow opens a pull request into `stage` in `frontend` and `studio`, or updates the one already open, and it merges itself when the app's checks pass. If a change here breaks an app, that pull request fails and later updates wait behind it; fix it with a pull request in the app that has both the update and the app's changes. Production still waits for the app's release from `stage` to `main`.
+
 **Urgent production fix** when `main` has changes that are not ready: branch `hotfix/xyz` from the commit production uses (it is in the version of the installed package, `0.3.0-build.g<commit>`), and open a pull request into the app's `main` that points at `#build/hotfix/xyz`. Then merge the fix into `main` here too. In the app, merge `main` back into `stage` and run `pnpm add "github:e-dream-ai/shared#build/main"` there: the app's CI does not let a release from `stage` keep a hotfix build.
 
 ## Release to npm
