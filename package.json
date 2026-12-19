@@ -1,6 +1,6 @@
 {
   "name": "@infinidream/shared",
-  "version": "0.3.0-build.g57035e929e",
+  "version": "0.3.0-build.g9267a27f42",
   "description": "Code shared by the infinidream web apps: API hooks, auth, socket, providers, UI components and styles.",
   "license": "AGPL-3.0-only",
   "repository": {

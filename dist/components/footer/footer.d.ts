@@ -3,6 +3,7 @@ type FooterProps = {
     repo: "frontend" | "studio";
     commit: string;
     branch: string;
+    /** When the app was built, as an ISO 8601 time in UTC. */
     buildDate: string;
     /** Size of the social icons, where 1 is full size. */
     socialIconScale?: number;
