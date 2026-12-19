@@ -1,6 +1,6 @@
 {
   "name": "@infinidream/shared",
-  "version": "0.3.0-build.gc37d8ac3f4",
+  "version": "0.3.0-build.gc84c205a04",
   "description": "Code shared by the infinidream web apps: API hooks, auth, socket, providers, UI components and styles.",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -46,6 +46,7 @@
     "@bugsnag/plugin-react": "^8.6.0",
     "@emotion/is-prop-valid": "^1.4.0",
     "@fortawesome/fontawesome-svg-core": "^6.7.1",
+    "@fortawesome/free-brands-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.1",
     "@fortawesome/react-fontawesome": "^0.2.6",
     "@jsquash/webp": "^1.5.0",
