@@ -7,7 +7,7 @@ export default defineConfig({
     environment: "node",
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/testing/**", "src/**/*.d.ts"],
       reporter: ["text-summary", "html", "json-summary"],
     },
   },

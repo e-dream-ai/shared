@@ -54,6 +54,7 @@ CI (`.github/workflows/ci.yml`) runs them on every pull request. A commit hook r
 - **Refs:** pass `ref` as a normal prop; do not add `forwardRef` components.
 - **Forms:** reuse the helpers in `schemas/form-fields.ts`. In Zod 4 pass a message as the second argument or as `error`.
 - **Toasts:** `react-toastify` 11 injects its own stylesheet; do not import its CSS.
+- **Tests:** a test sits next to its file. A test of a hook or component that needs a DOM starts with `// @vitest-environment jsdom` and uses `@testing-library/react`. `testing/fake-api` answers `axiosClient` requests without a network, so the interceptors still run; `testing/fake-socket` stands in for a socket. The build leaves `src/testing` out.
 
 ## Build branches
 
