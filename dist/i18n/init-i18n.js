@@ -1,0 +1,17 @@
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import { getSharedConfig } from "../config/shared-config.js";
+import sharedStrings from "./en.json" with { type: "json" };
+const LANGUAGE = "en";
+const NAMESPACE = "translation";
+export const initI18n = (appStrings = {}) => {
+    void i18n.use(initReactI18next).init({
+        resources: { [LANGUAGE]: { [NAMESPACE]: appStrings } },
+        lng: LANGUAGE,
+        fallbackLng: LANGUAGE,
+        returnEmptyString: false,
+        debug: getSharedConfig().environment === "development",
+        interpolation: { escapeValue: false },
+    });
+    i18n.addResourceBundle(LANGUAGE, NAMESPACE, sharedStrings, true, true);
+};
