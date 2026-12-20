@@ -1,6 +1,6 @@
 {
   "name": "@infinidream/shared",
-  "version": "0.3.0-build.g9267a27f42",
+  "version": "0.3.0-build.geedc18b0e4",
   "description": "Code shared by the infinidream web apps: API hooks, auth, socket, providers, UI components and styles.",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -22,8 +22,8 @@
   "sideEffects": false,
   "peerDependencies": {
     "@bugsnag/js": "8.6.0",
-    "@tanstack/react-query": "5.108.4",
-    "i18next": "27.2.10",
+    "@tanstack/react-query": "5.108.7",
+    "i18next": "27.2.12",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-ga4": "2.1.0",
