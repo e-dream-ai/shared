@@ -54,6 +54,8 @@ beforeEach(() => {
 
 describe("the editor project lock", () => {
   it("is claimed and released for this tab", async () => {
+    api.mockReturnValue({ success: true });
+
     await claimEditorProjectLock("a");
     await claimEditorProjectLock("a", true);
     await releaseEditorProjectLock("a");
