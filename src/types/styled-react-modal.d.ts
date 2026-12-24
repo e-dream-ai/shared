@@ -1,5 +1,7 @@
 declare module "styled-react-modal" {
   import type {
+    AriaAttributes,
+    AriaRole,
     ElementType,
     FunctionComponent,
     KeyboardEvent,
@@ -8,7 +10,9 @@ declare module "styled-react-modal" {
   } from "react";
   import type { Interpolation } from "styled-components";
 
-  export interface ModalProps {
+  // Props the modal does not use itself go on the element around the content.
+  export interface ModalProps extends AriaAttributes {
+    role?: AriaRole;
     children?: ReactNode;
     isOpen: boolean;
     allowScroll?: boolean;

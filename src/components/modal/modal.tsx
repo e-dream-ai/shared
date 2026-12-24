@@ -37,6 +37,10 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   return (
     <StyledReactModal
+      // Also how the main app knows to stop remote control keys.
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       size={size}
       isOpen={isOpen}
       onBackgroundClick={hideModal}
