@@ -51,7 +51,7 @@
     "prepare": "if [ -z \"$HUSKY_SKIP_INSTALL\" ] && [ -d .git ]; then husky; fi"
   },
   "peerDependencies": {
-    "@bugsnag/js": "8.6.0",
+    "@bugsnag/js": "9.1.0",
     "@tanstack/react-query": "5.108.7",
     "i18next": "27.2.12",
     "react": "19.3.1",
@@ -72,8 +72,8 @@
     }
   },
   "dependencies": {
-    "@bugsnag/browser-performance": "^2.2.0",
-    "@bugsnag/plugin-react": "^8.6.0",
+    "@bugsnag/browser-performance": "^4.0.1",
+    "@bugsnag/plugin-react": "^9.1.0",
     "@emotion/is-prop-valid": "^1.4.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
@@ -93,7 +93,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@bugsnag/js": "8.6.0",
+    "@bugsnag/js": "9.1.0",
     "@eslint/js": "^10.0.1",
     "@tanstack/react-query": "5.108.7",
     "@testing-library/dom": "^10.4.2",
